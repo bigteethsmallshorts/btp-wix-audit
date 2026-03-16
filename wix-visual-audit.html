@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTP Wix Visual Audit</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; background: #F5F4F0; color: #111; min-height: 100vh; }
+.header { background: #111; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.header-sub { color: #B91C1C; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2px; }
+.header-title { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.progress-label { color: #888; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; text-align: right; }
+.progress-count { font-size: 26px; font-weight: 700; text-align: right; color: #fff; }
+.body { max-width: 860px; margin: 0 auto; padding: 28px 20px; }
+.panel { background: #fff; border: 2px solid #111; padding: 24px; margin-bottom: 24px; }
+.section-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #B91C1C; margin-bottom: 14px; }
+.pages { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.page-btn { padding: 6px 13px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; border: 2px solid #111; background: transparent; color: #111; font-family: inherit; transition: all 0.1s; }
+.page-btn:hover { background: #eee; }
+.page-btn.active { background: #B91C1C; color: #fff; border-color: #B91C1C; }
+input[type=text] { width: 100%; padding: 9px 11px; border: 2px solid #111; font-size: 14px; font-family: inherit; margin-bottom: 14px; background: #fff; color: #111; }
+textarea { width: 100%; padding: 11px; border: 2px solid #111; font-size: 13px; font-family: inherit; resize: vertical; margin-bottom: 16px; background: #fff; color: #111; line-height: 1.5; }
+textarea:focus, input:focus { outline: none; border-color: #B91C1C; }
+.run-btn { background: #B91C1C; color: #fff; border: none; padding: 11px 30px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; font-family: inherit; transition: background 0.1s; }
+.run-btn:hover:not(:disabled) { background: #991414; }
+.run-btn:disabled { background: #bbb; cursor: default; }
+.summary-box { background: #111; color: #e5e5e5; padding: 18px 22px; margin-bottom: 22px; border-left: 4px solid #B91C1C; font-size: 14px; line-height: 1.65; }
+.summary-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #B91C1C; margin-bottom: 7px; }
+.tabs { display: flex; border: 2px solid #111; margin-bottom: 18px; }
+.tab { flex: 1; padding: 10px 6px; border: none; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; font-family: inherit; background: #fff; color: #111; border-right: 2px solid #111; transition: all 0.1s; }
+.tab:last-child { border-right: none; }
+.tab.active { background: #111; color: #fff; }
+.badge { display: inline-block; padding: 1px 7px; font-size: 10px; font-weight: 800; margin-left: 5px; color: #fff; }
+.item { padding: 15px 17px; margin-bottom: 9px; cursor: pointer; display: flex; gap: 13px; align-items: flex-start; background: #fff; transition: all 0.1s; }
+.item:hover { opacity: 0.85; }
+.item.critical { border: 2px solid #B91C1C; }
+.item.critical.done { border-color: #22c55e; background: #f0fdf4; }
+.item.upgrade { border: 2px solid #777; }
+.item.upgrade.done { border-color: #d97706; background: #fffbeb; }
+.checkbox { width: 19px; height: 19px; border: 2px solid currentColor; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+.item-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+.item-detail { font-size: 12px; line-height: 1.55; color: #555; }
+.opp { padding: 13px 15px; margin-bottom: 9px; border: 1.5px solid #ddd; display: flex; gap: 11px; align-items: flex-start; background: #fff; }
+.opp-type { padding: 3px 7px; font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; flex-shrink: 0; margin-top: 2px; color: #fff; }
+.opp-loc { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+.opp-text { font-size: 12px; line-height: 1.5; color: #333; }
+.dismiss { background: transparent; border: none; color: #bbb; font-size: 20px; cursor: pointer; padding: 0; line-height: 1; flex-shrink: 0; }
+.dismiss:hover { color: #333; }
+.footer { margin-top: 24px; padding-top: 18px; border-top: 2px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+.footer-text { font-size: 11px; color: #888; letter-spacing: 0.06em; text-transform: uppercase; }
+.new-btn { background: transparent; border: 2px solid #111; color: #111; padding: 8px 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; font-family: inherit; }
+.new-btn:hover { background: #111; color: #fff; }
+.empty { padding: 22px; text-align: center; color: #888; font-size: 13px; border: 1.5px dashed #ddd; }
+.loading { text-align: center; padding: 32px; color: #888; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.error-box { background: #fff; border: 2px solid #B91C1C; padding: 18px; color: #B91C1C; font-weight: 700; font-size: 13px; }
+#results { display: none; }
+#progress-wrap { display: none; }
+#custom-input { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-sub">Big Teeth Productions</div>
+    <div class="header-title">Wix Visual Audit</div>
+  </div>
+  <div id="progress-wrap">
+    <div class="progress-label">Fixed</div>
+    <div class="progress-count" id="progress-count">0 / 0</div>
+  </div>
+</div>
+
+<div class="body">
+
+  <div class="panel" id="input-panel">
+    <div class="section-label">Select page to audit</div>
+    <div class="pages" id="page-btns"></div>
+    <input type="text" id="custom-input" placeholder="Page name..." />
+    <div class="section-label" style="margin-top:4px">Anthropic API key</div>
+    <input type="password" id="api-key" placeholder="sk-ant-..." style="margin-bottom:16px" oninput="updateRunBtn()" />
+    <div class="section-label">Describe what's currently on this page</div>
+    <textarea id="desc" rows="5" placeholder="Describe the sections, layout, what looks off, specific elements you're unsure about. The more specific, the better the audit."></textarea>
+    <button class="run-btn" id="run-btn" disabled onclick="runAudit()">Run Visual Audit</button>
+  </div>
+
+  <div id="results">
+    <div class="summary-box">
+      <div class="summary-label">Page Summary</div>
+      <div id="summary-text"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tab-critical" onclick="switchTab('critical')">
+        Fix Now <span class="badge" id="badge-critical" style="background:#B91C1C">0</span>
+      </button>
+      <button class="tab" id="tab-upgrade" onclick="switchTab('upgrade')">
+        Upgrade <span class="badge" id="badge-upgrade" style="background:#d97706">0</span>
+      </button>
+      <button class="tab" id="tab-opp" onclick="switchTab('opp')">
+        Opportunities <span class="badge" id="badge-opp" style="background:#2563eb">0</span>
+      </button>
+    </div>
+    <div id="tab-content-critical"></div>
+    <div id="tab-content-upgrade" style="display:none"></div>
+    <div id="tab-content-opp" style="display:none"></div>
+    <div class="footer">
+      <div class="footer-text" id="footer-text"></div>
+      <button class="new-btn" onclick="resetTool()">New Page</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PAGES = ['Home','Films','Animation','About','Audio','Studio','Documentary','Fests','Our Work','Other'];
+let currentPage = '';
+let auditData = null;
+let checked = {};
+let dismissed = {};
+
+// Build page buttons
+const container = document.getElementById('page-btns');
+PAGES.forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'page-btn';
+  b.textContent = p;
+  b.onclick = () => selectPage(p);
+  container.appendChild(b);
+});
+
+function selectPage(p) {
+  currentPage = p === 'Other' ? '' : p;
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.toggle('active', b.textContent === p));
+  const ci = document.getElementById('custom-input');
+  ci.style.display = p === 'Other' ? 'block' : 'none';
+  if (p === 'Other') {
+    ci.oninput = () => { currentPage = ci.value.trim(); updateRunBtn(); };
+  }
+  updateRunBtn();
+}
+
+document.getElementById('desc').oninput = updateRunBtn;
+
+function updateRunBtn() {
+  const d = document.getElementById('desc').value.trim();
+  const k = document.getElementById('api-key').value.trim();
+  document.getElementById('run-btn').disabled = !currentPage || !d || !k;
+}
+
+async function runAudit() {
+  const desc = document.getElementById('desc').value.trim();
+  const apiKey = document.getElementById('api-key').value.trim();
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = 'Auditing...';
+  document.getElementById('results').style.display = 'none';
+  checked = {};
+  dismissed = {};
+
+  const prompt = `You are a Wix Studio visual auditor for Big Teeth Productions (bigteeth.tv), a Chicago women-owned video production company.
+
+Locked brand rules (non-negotiable):
+- No rounded corners anywhere — border-radius: 0 on everything
+- No horizontal red rules on main section headings
+- Typography set per element, not globally
+- Barlow Condensed is primary typeface
+- Credential pills: exactly 3 — Women-Owned · Chicago-Based · 20+ Years — outlined red style only, no filled pills
+- Special Elite font for personality moments only: eyebrow lines, category tags, pull quotes, section annotations. Never headings, body copy, or CTAs
+- Use saved Wix assets: Hero Content Stack, CTA Section-RED, Credential Pills
+- Visual language must feel premium-adjacent and editorial — target client spends $25k-$100k and should feel "hell yeah"
+- Colors: BTP Red (#B91C1C), black, white, light grey (#F5F4F0). No gratuitous color mixing
+- No em-dashes anywhere on the page
+
+Page being audited: ${currentPage}
+What the user describes on this page: ${desc}
+
+Return ONLY valid JSON with no markdown fences, no explanation, no preamble:
+{
+  "summary": "2 sentences describing the current visual state of the page",
+  "critical": [
+    {"issue": "Short violation title", "detail": "Specific actionable fix in Wix Studio"}
+  ],
+  "upgrade": [
+    {"issue": "Short upgrade title", "detail": "Specific improvement aligned to BTP visual language"}
+  ],
+  "opportunities": [
+    {"type": "cta|testimonial|credentials|video|eyebrow|other", "location": "Where on the page", "suggestion": "Specific actionable suggestion"}
+  ]
+}
+
+Rules: Max 5 critical items, 5 upgrade items, 4 opportunity items. Be specific to what was described. Critical = violates locked brand rules. Upgrade = not wrong but doesn't match new visual language. Opportunities = additive suggestions only.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(b => b.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    auditData = JSON.parse(clean);
+    renderResults();
+  } catch(e) {
+    document.getElementById('results').innerHTML = '<div class="error-box">Audit failed. Check your internet connection and try again.</div>';
+    document.getElementById('results').style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Run Visual Audit';
+}
+
+function renderResults() {
+  document.getElementById('summary-text').textContent = auditData.summary;
+  document.getElementById('badge-critical').textContent = auditData.critical.length;
+  document.getElementById('badge-upgrade').textContent = auditData.upgrade.length;
+  document.getElementById('badge-opp').textContent = auditData.opportunities.length;
+  renderCritical();
+  renderUpgrade();
+  renderOpp();
+  switchTab('critical');
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+  updateProgress();
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderCritical() {
+  const el = document.getElementById('tab-content-critical');
+  if (!auditData.critical.length) {
+    el.innerHTML = '<div class="empty">No critical violations found on this page.</div>';
+    return;
+  }
+  el.innerHTML = auditData.critical.map((item, i) => {
+    const done = checked['c' + i];
+    return `<div class="item critical${done ? ' done' : ''}" onclick="toggleCheck('c${i}')">
+      <div class="checkbox" style="border-color:${done ? '#22c55e' : '#B91C1C'};background:${done ? '#22c55e' : 'transparent'};color:${done ? '#fff' : '#B91C1C'}">${done ? '&#10003;' : ''}</div>
+      <div>
+        <div class="item-title" style="${done ? 'text-decoration:line-through;color:#aaa' : ''}">${item.issue}</div>
+        <div class="item-detail">${item.detail}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderUpgrade() {
+  const el = document.getElementById('tab-content-upgrade');
+  if (!auditData.upgrade.length) {
+    el.innerHTML = '<div class="empty">No upgrade suggestions for this page.</div>';
+    return;
+  }
+  el.innerHTML = auditData.upgrade.map((item, i) => {
+    const done = checked['u' + i];
+    return `<div class="item upgrade${done ? ' done' : ''}" onclick="toggleCheck('u${i}')">
+      <div class="checkbox" style="border-color:${done ? '#d97706' : '#777'};background:${done ? '#d97706' : 'transparent'};color:${done ? '#fff' : '#777'}">${done ? '&#10003;' : ''}</div>
+      <div>
+        <div class="item-title" style="${done ? 'text-decoration:line-through;color:#aaa' : ''}">${item.issue}</div>
+        <div class="item-detail">${item.detail}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const oppColors = { cta: '#B91C1C', testimonial: '#7c3aed', credentials: '#0891b2', video: '#059669', eyebrow: '#d97706', other: '#555' };
+
+function renderOpp() {
+  const el = document.getElementById('tab-content-opp');
+  const active = auditData.opportunities.filter((_, i) => !dismissed['o' + i]);
+  if (!active.length) {
+    el.innerHTML = '<div class="empty">No opportunities, or all dismissed.</div>';
+    return;
+  }
+  el.innerHTML = auditData.opportunities.map((item, i) => {
+    if (dismissed['o' + i]) return '';
+    const color = oppColors[item.type] || '#555';
+    return `<div class="opp">
+      <div class="opp-type" style="background:${color}">${item.type}</div>
+      <div style="flex:1">
+        <div class="opp-loc">${item.location}</div>
+        <div class="opp-text">${item.suggestion}</div>
+      </div>
+      <button class="dismiss" onclick="dismissOpp(${i})" title="Dismiss">&#215;</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(id) {
+  checked[id] = !checked[id];
+  if (id.startsWith('c')) renderCritical();
+  else renderUpgrade();
+  updateProgress();
+}
+
+function dismissOpp(i) {
+  dismissed['o' + i] = true;
+  renderOpp();
+  document.getElementById('badge-opp').textContent = auditData.opportunities.filter((_, j) => !dismissed['o' + j]).length;
+}
+
+function updateProgress() {
+  const total = auditData.critical.length + auditData.upgrade.length;
+  const done = Object.values(checked).filter(Boolean).length;
+  const el = document.getElementById('progress-count');
+  el.textContent = done + ' / ' + total;
+  el.style.color = done === total && total > 0 ? '#22c55e' : '#fff';
+  document.getElementById('footer-text').textContent =
+    done === total && total > 0
+      ? 'All fixes complete. Ready for next page.'
+      : (total - done) + ' fix' + (total - done === 1 ? '' : 'es') + ' remaining';
+}
+
+function switchTab(t) {
+  ['critical', 'upgrade', 'opp'].forEach(tab => {
+    document.getElementById('tab-' + tab).classList.toggle('active', tab === t);
+    document.getElementById('tab-content-' + tab).style.display = tab === t ? 'block' : 'none';
+  });
+}
+
+function resetTool() {
+  auditData = null;
+  checked = {};
+  dismissed = {};
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  document.getElementById('desc').value = '';
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+  currentPage = '';
+  document.getElementById('custom-input').style.display = 'none';
+  document.getElementById('custom-input').value = '';
+  updateRunBtn();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
